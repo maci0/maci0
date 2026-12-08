@@ -282,7 +282,7 @@ uvx ruff check .             # ephemeral tool, replaces pipx run
 
 Install uv with `curl -LsSf https://astral.sh/uv/install.sh | sh` (or `brew install uv`).
 
-**Every project gates on `black`, `ruff`, and `mypy`**, run through `uv run` in pre-commit and CI. **Static types always:** annotations on every param and return, PEP 604 unions (`T | None`), specific generics (`dict[int, str]`, not bare `dict`), named aliases for complex types. Each remaining `Any` explains why narrowing is infeasible.
+**Use `black`, `ruff`, and `ty` for new projects’ pre-commit and CI gates.** Run `uv run ty check` when the project pins `ty`, or `uvx ty check` for local checks. Run existing mypy-based commands only when reproducing a required CI or hook check that still uses mypy. **Static types always:** annotations on every param and return, PEP 604 unions (`T | None`), specific generics (`dict[int, str]`, not bare `dict`), named aliases for complex types. Each remaining `Any` explains why narrowing is infeasible.
 
 Standalone scripts declare inline deps and run with `uv run script.py`:
 
