@@ -13,3 +13,5 @@
 - 2026-12-13: Marcel requested a new profile design and copy. Featured four projects in README.md and drew an animated Singapore skyline in banner.svg. Checked project links against gh repo list maci0 --visibility public, corrected the recompile-toolchains redirect and omitted ct-recomp after a public HTTP 404. Verified both snake assets on the output branch, parsed the banner with xmllint and previewed normal and reduced motion in Chromium.
 
 - 2026-12-13: Marcel preferred the original terminal profile. Restored the badges and all 33 entries from 8cad7f1 in README.md, kept the corrected toolchain link and left ct-recomp unlinked. Added stepped typing in banner.svg and a pulsing prompt.svg for six headings. Checked counts against the original, parsed both SVGs with xmllint and inspected partial typing and reduced motion in Chromium.
+
+- 2026-12-13: Marcel requested ranked projects at the top of each README.md category with medals and highlighted rows. Added ad5m-decomp using the DSP result in https://github.com/maci0/ad5m-decomp. Verified six medal rows and compared sorted entries with 369d580 after removing medal markup, blank lines and the new row.

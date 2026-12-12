@@ -16,13 +16,15 @@ For fun, I reverse engineer old games until the rebuilt binaries match byte for 
 
 ## <img src="prompt.svg" width="28" alt="" /> AI inference, down to the metal
 
-- [**agave**](https://github.com/maci0/agave) · An LLM inference engine written from scratch in Zig, with no Python runtime
-- [**cwen**](https://github.com/maci0/cwen) · Qwen inference in pure C with memory-mapped Q4 GGUF weights, AVX-512 kernels and speculative decoding
-- [**beam**](https://github.com/maci0/beam) · Enough of Ray's API in about 1,400 lines of Python to run vLLM across nodes. Tested on NVIDIA and AMD GPUs
-- [**vllm-webgpu**](https://github.com/maci0/vllm-webgpu) · A WebGPU backend for vLLM with compute kernels in WGSL
-- [**vllm-spark-0731**](https://github.com/maci0/vllm-spark-0731) · DeepSeek-V4-Flash on two DGX Sparks with FP8 and NVFP4 MLA kernels
-- [**muninn-sidecar**](https://github.com/maci0/muninn-sidecar) · Persistent memory for agents in a Go sidecar
+> **🥈** [**agave**](https://github.com/maci0/agave) · An LLM inference engine written from scratch in Zig, with no Python runtime
+
+> **🏅 4th** [**beam**](https://github.com/maci0/beam) · Enough of Ray's API in about 1,400 lines of Python to run vLLM across nodes. Tested on NVIDIA and AMD GPUs
+
 - [**modelfs**](https://github.com/maci0/modelfs) · A shared `/models` filesystem with local NVMe caching and peer-to-peer transfers
+- [**cwen**](https://github.com/maci0/cwen) · Qwen inference in pure C with memory-mapped Q4 GGUF weights, AVX-512 kernels and speculative decoding
+- [**vllm-spark-0731**](https://github.com/maci0/vllm-spark-0731) · DeepSeek-V4-Flash on two DGX Sparks with FP8 and NVFP4 MLA kernels
+- [**vllm-webgpu**](https://github.com/maci0/vllm-webgpu) · A WebGPU backend for vLLM with compute kernels in WGSL
+- [**muninn-sidecar**](https://github.com/maci0/muninn-sidecar) · Persistent memory for agents in a Go sidecar
 - [**gpustack-modelsync**](https://github.com/maci0/gpustack-modelsync) · Declarative model placement across GPU nodes
 - [**toktop**](https://github.com/maci0/toktop) · Like htop for inference engines and the coding agents hammering them
 - [**gb10-thermal-toolkit**](https://github.com/maci0/gb10-thermal-toolkit) · A temperature-driven GPU clock governor to keep DGX Spark from shutting down under load
@@ -31,18 +33,22 @@ For fun, I reverse engineer old games until the rebuilt binaries match byte for 
 
 ## <img src="prompt.svg" width="28" alt="" /> Reverse engineering
 
-- [**rebrew**](https://github.com/maci0/rebrew) · A decompilation workbench that recompiles C and compares the machine code with the original binary
+> **🥇** [**guild-rebrew**](https://github.com/maci0/guild-rebrew) · I rebuilt the server DLL for *Europa 1400: The Guild* in C89. MSVC 6 produces a byte-for-byte match
+
+> **🏅 5th** [**rebrew**](https://github.com/maci0/rebrew) · A decompilation workbench that recompiles C and compares the machine code with the original binary
+
+- [**avr2mos**](https://github.com/maci0/avr2mos) · A static translator that turns AVR8 machine code into 6502, 65C02 or 65816 code
 - [**recompile-toolchains**](https://github.com/maci0/recompile-toolchains) · Docker build recipes for legacy Windows and DOS compilers
-- [**guild-rebrew**](https://github.com/maci0/guild-rebrew) · I rebuilt the server DLL for *Europa 1400: The Guild* in C89. MSVC 6 produces a byte-for-byte match
 - [**europa1400-networkfix**](https://github.com/maci0/europa1400-networkfix) · A multiplayer fix for The Guild
 - [**openmiles**](https://github.com/maci0/openmiles) · An open implementation of the Miles Sound System
 - **ct-recomp** · Byte-for-byte reconstruction of Chrono Trigger for the SNES, including the game assets
-- [**avr2mos**](https://github.com/maci0/avr2mos) · A static translator that turns AVR8 machine code into 6502, 65C02 or 65816 code
 - [**resembl**](https://github.com/maci0/resembl) · Search for similar assembly code
 - [**recoverage**](https://github.com/maci0/recoverage) · A dashboard that tracks how much of a rebuilt binary matches the original
 - [**europa1400-lua**](https://github.com/maci0/europa1400-lua) · A Lua console for inspecting and modifying the running game
 
 ## <img src="prompt.svg" width="28" alt="" /> 3D Printing
+
+> **🥉** [**ad5m-decomp**](https://github.com/maci0/ad5m-decomp) · Rebuilding FlashForge Adventurer 5M firmware. The DSP executable matches all 261,240 bytes of the original.
 
 - [**phobos**](https://github.com/maci0/phobos) · A lightweight Zig implementation of Moonraker, the API server for Klipper
 - [**ReForge**](https://github.com/maci0/reforge) · Experimental firmware for the FlashForge Adventurer 5M Pro that pairs upstream Klipper with the stock touchscreen interface
@@ -50,8 +56,9 @@ For fun, I reverse engineer old games until the rebuilt binaries match byte for 
 
 ## <img src="prompt.svg" width="28" alt="" /> Runtimes and clusters
 
+> **🏅 6th** [**katamaran**](https://github.com/maci0/katamaran) · Live migration for Kata Containers
+
 - [**hangar**](https://github.com/maci0/hangar) · A Zig daemon that manages QEMU VMs and serves their consoles in a browser
-- [**katamaran**](https://github.com/maci0/katamaran) · Live migration for Kata Containers
 - [**vmetal-openshift**](https://github.com/maci0/vmetal-openshift) · An OpenShift lab with virtual bare metal, emulated Redfish controllers and bonded NICs
 
 ## <img src="prompt.svg" width="28" alt="" /> Because I could
