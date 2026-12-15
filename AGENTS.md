@@ -1,10 +1,51 @@
-# Agent Rules
+# Agent rules
 
-Universal rules for all projects; project AGENTS.md files narrow or extend them.
+Follow the repository's conventions and the closest applicable instructions. Preserve security, correctness and user work. Project rules define the required checks and delivery milestones.
 
-Changes to this file are recorded in [docs/provenance.md](docs/provenance.md).
+## Working on a change
 
----
+- Keep the change focused. Reuse existing code and platform features. Avoid speculative abstractions, compatibility shims and new dependencies without a concrete need.
+- Match local names, idioms and comment density. Use explicit types, validate external inputs and configuration, handle failures and resource ownership, and keep diagnostics useful. Fix findings at their source.
+- Verify changed behavior with the smallest reliable check. For fixes, reproduce the failure and cover it with a regression test. Test observable output, including relevant edge cases. Fuzz risky input handlers. Keep coverage from regressing and bound child process waits.
+- Run required gates at the milestone the project specifies. Reuse valid results until inputs, environment or scope change. Check exit status and report gaps. A filtered result covers only what ran.
+- Before shipping HTML or CSS, lint it with `biome lint --error-on-warnings`. Keep repository-wide checks where required.
+- Update affected docs, examples, help and references in the same change. Keep instructions local to their scope. Follow imports and edit symlink targets. Document verified behavior and label limitations.
+
+## Git and shared work
+
+- Follow the repository's branch policy. Check status and branch before committing. Keep commits small and releasable. Preserve hooks, other sessions' changes, and commits from rejected pushes or conflicts.
+- Use separate clones for simultaneous work on one branch. Never stash or pop in a shared clone. Leave unrelated changes, branches and worktrees alone.
+- Clean up branches and worktrees only on explicit request. Confirm they are inactive, clean including untracked files, free of pending operations and fully merged against refreshed refs. Verify squash or rebase merges separately. Preserve primary worktrees, main and remote branches. Never force removal.
+- Use fast-forward or revert on shared history. Use `--force-with-lease` only for authorized private rewrites.
+- Omit automated attribution and model or tool names from git-visible text. Preserve real human credit. Match commit style and keep PRs focused on changes and verification.
+- Keep scratch work in ignored, disk-backed `.scratch/` or outside projects in `~/.cache/`. Avoid tmpfs, build products, handoff notes and captures in commits. Isolate dependencies and experiments in project environments or containers.
+
+## Evidence
+
+- Record each deliverable change in the project's append-only provenance ledger with date, decision owner, reason, change, evidence and verification. Record reversals separately. This repository uses [docs/provenance.md](docs/provenance.md).
+- Report only what the evidence supports. Mark gaps explicitly. Compare optimized builds under matched workloads, seeds, inputs, duration, collectors and configuration. Change one variable at a time in experiments and report tradeoffs.
+
+## Shared host
+
+- Never stress CPU, memory or disk to reproduce a flake. Use deterministic delays, fake clocks or synchronization. Keep the Bash protection in `hooks/no-host-load.ts`.
+- Stop only an identified process using its job handle or confirmed exact PID. Never kill by pattern.
+
+## Security and Secrets
+
+- Secrets come from the env or a gitignored local config, never from argv (world-readable in the process table), a commit, or a log line.
+- Never commit credentials, session dumps, or key material. Third-party binaries and assets need their license; vendor assemblies do not belong in a repo at all.
+- Untrusted input is anything crossing into the process: a reviewed repo's file names and contents, tool output, model output, user text. Sanitize before display; never splice it into a prompt, shell command, or SQL unfenced or unparameterized.
+- Pass runtime values into a shell through the env, never by splicing them into the script body.
+- Never `eval()`, `new Function()`, or their implied forms.
+- Error responses carry a sanitized message; raw stack traces and exception text never reach a response body.
+- Run load, scanning, or exploitation tooling only against systems you run or have written permission to test.
+
+## Tools
+
+- Prefer existing native APIs. Keep infrastructure tasks in their native modules, languages in separate files and scripts rooted at project markers. Pin vendored revisions and document local patches.
+- Use uv for Python. Run `uv run ty check` when pinned, otherwise `uvx ty check` on relevant paths from the project root. Use mypy only to reproduce an existing required hook or CI check. Use black, ruff and ty for new projects.
+- Use Bun for JavaScript and TypeScript within the project's runtime and CI constraints. Keep type checking separate from bundling.
+- Use [the reference](docs/agent-reference.md) for README and decision records, code search, language toolchains and diagrams. When loaded globally, the reference lives beside the canonical rules under `~/Projects/maci0/docs/`.
 
 ## Writing Style
 
@@ -36,344 +77,3 @@ Good: "Storage failed (Hitachi CSI driver), causing 0 migrations."
 - Comments and docs carry contracts and context, not reasoning transcripts: no narrated control flow, no review history, nothing that restates or is obvious from the code.
 - Direct, concrete terms, no metaphors. Before "contract", "boundary", or "shape", look for the exact word: "response fields", "JSON validation", "ESM exports".
 - Keep behavior, failure, timing, ownership, and safe-use facts; link the reason instead of inlining it.
-
----
-
-## Git and AI Attribution
-
-Everything that leaves the machine must be indistinguishable from a skilled human's work.
-
-**Hard rules:**
-
-1. **No AI credit lines.** No `Co-Authored-By: Claude`/`GPT`, no `Generated by` / `Built with` / `Assisted by` for any AI tool.
-2. **No model or AI tool names** in git-visible text (commit messages, branch names, PR titles and bodies, review comments, code comments): Claude, GPT, Copilot, Gemini, ChatGPT, Anthropic, OpenAI, Cursor, Codeium, and the rest.
-3. **Commit messages sound human.** Short, direct, lowercase-start allowed, matching the repo's style. What changed and why, not a press release.
-4. **PR descriptions are minimal:** what changed, how to test. No "Summary of Changes" header, no per-file breakdown, no cheerleading.
-5. **Never stage throwaway files:** agent notes, handoff docs (HANDOVER.md, HANDOFF.md), exploratory prototypes. Scratch work goes in `.scratch/`.
-
-Real people are credited normally: a `Co-authored-by: Name <email>` trailer is correct and expected.
-
-**Commit message style:**
-
-```
-# Good
-fix race condition in session cleanup
-
-the timer callback could fire after the session map was cleared,
-causing a nil pointer. guard with a check before access.
-
-# Bad
-Fix: Streamline session cleanup to ensure robust handling
-
-This commit leverages a comprehensive nil-check approach to facilitate
-proper session lifecycle management — ensuring that timer callbacks
-are handled gracefully.
-
-Co-Authored-By: Claude <noreply@anthropic.com>
-```
-
-**Branching: trunk-based.**
-
-- Commit straight to `main`. Small, verified, self-contained commits; `main` stays releasable at every commit.
-- Branch only for work that must not land yet: risky or long-running changes, anything awaiting review. Merge by fast-forward, then delete the branch.
-- Never bypass hooks (`--no-verify`) unless told to.
-- Rewrites use `--force-with-lease`, never raw `--force`. Shared history moves by fast-forward or revert, never by force push.
-
-**Parallel sessions need a clone each.** One clone has one index and one working tree, and git refuses two worktrees on the same branch, so two sessions on `main` collide without a clone apiece.
-
-- Check the branch and `git status` before committing; never assume `main` or what is checked out.
-- Never `git stash`/`pop` in a clone another session uses: worktrees and subagents share the object store, so a pop can drop another session's changes into your tree. Compare to a base ref with `git show <ref>:<path>` or `git diff <ref> -- <path>`.
-- Never touch a worktree, branch, or uncommitted change you did not create, except for verified merged-work cleanup under the rule below. Tear down by name. No wildcard `git branch -D 'fix/*'`.
-- After a clean merge to `main`, remove the completed worktree and its local branch without asking again. Also clean up old merged worktrees and local branches encountered in the current repository, including those from earlier sessions, only after verifying that no session still uses them. Refresh the remote refs when available and verify every branch tip is an ancestor of `main` (or the refreshed remote `main`); for squash or rebase merges, require separate proof that all branch changes landed and no later commits remain. Require a clean worktree, including no untracked files, and no merge or rebase in progress. Switch out of the worktree before removing it with `git worktree remove <path>`, then delete the branch with `git branch -d <name>`. Never force removal or deletion; skip and report anything uncertain or refused. Preserve `main`, the primary worktree, active work, and remote branches.
-- A conflicting merge or a rejected push keeps its commits. Losing a run's output silently is worse than a noisy failure.
-- Leave the branch checked out and the tree clean when the session ends.
-
----
-
-## Working Loop
-
-1. One bounded slice: a subsystem, an asset class, a function cluster.
-2. Investigate before editing: code, disassembly, docs.
-3. Make the change.
-4. Verify that slice (round trip, golden, unit test).
-5. Run the full gate. Fix regressions at once; never stack work on a red tree.
-6. Update the docs the change affects, in the same change.
-7. Tidy the tree: scratch captures, debug dumps, rebuildable caches, screenshots.
-8. Deliver a verified, documented artifact.
-
-Change one variable at a time. Two changes at once to a measured system produce one unusable result.
-
-Keep changes focused: no unrelated refactors inside a fix, no fighting a toolchain limit a documented workaround already covers.
-
-Stop a process by its exact PID, never by pattern. No `pkill -f`, `killall`, or `pgrep -f ... | xargs kill`: the pattern also matches the command line of the shell running it, so the kill takes down your own shell or another session's process. List candidates first (`pgrep -a <name>` or `ps -eo pid,args`), confirm exactly one PID is the target, then `kill <pid>`. Prefer the job's own handle when you started it (the background task's stop, `$!`).
-
----
-
-## Evidence and Honesty
-
-- **Missing is missing.** Never fake, smooth, or interpolate a gap. Show `n/a`, an unlit meter, an explained empty result: a faked zero reads as a healthy zero.
-- **Withhold the verdict when evidence is thin.** No grade, score, or percentage from partial coverage; say what is missing instead.
-- **Write only what you checked.** A claim in a doc, commit, or comment is read as fact. Give mechanism and command, not motive; mark the unverified as such or omit it.
-- **Keep a provenance ledger, always.** Every change to a deliverable gets an entry: date, what changed, why, the evidence (file:line, URL, command, computation), who asked or decided, and how it was verified. Append only; a reversal is a new entry. The project's AGENTS.md or README names the ledger file.
-- **Classify truthfully.** Never label something "suspected X". Name the role you can prove and record the exact remaining unknown.
-- **Baseline and candidate must match** in workload, seed, duration, inputs, collectors, and config. A number from a different setup is not a comparison.
-- **Never profile a debug build.** Optimization off can move a hot path by an order of magnitude and flip the profile.
-- **A win in one metric is not acceptance.** Lower CPU with worse fidelity is a regression, and any regression past a few percent needs a reason, not a merge.
-- **Reproduce before believing a green run.** A filtered run hides compile errors in what it filtered out, and a pipe reports the last command's status, so read exit codes directly.
-
----
-
-## Coding Discipline
-
-- **Every line has a purpose.** If you cannot name it, delete it. Deletion beats addition.
-- **No speculative abstractions.** No interface with one implementation, no factory for one product, no config for a value that never changes, no scaffolding "for later".
-- **No backwards-compat hacks** in a project with no external consumers: no renaming unused `_vars`, no re-exporting removed types, no `// removed` comments, no `hasattr`/`try: import` fallbacks.
-- **One obvious way per task.** No parallel mechanisms, no second config format, no alias or shim beside the real name. One name per function.
-- **Names are documentation.** Name for what the thing does, never a name readable as its opposite or as something broader. Behavior must be clear without the docs.
-- **No magic numbers.** Every threshold and tuning constant is a named module-level constant.
-- **No hardcoded tunables.** Whatever varies by deployment is a validated config field; a `DEFAULT_*` constant is not configurability. Protocol constants, external specs, and security invariants stay fixed.
-- **Static types everywhere.** Make illegal states unrepresentable.
-- **Fail as early as possible:** compile time beats startup, startup beats request time. Compile errors beat crashes, crashes beat subtle bugs.
-- **Misconfiguration fails loud** at load when self-contained, else at the first point it resolves. Never silently skip a missing referent.
-- **Never silence a finding.** Fix the code instead of loosening a type, disabling a lint rule, or adding an empty suppression comment. A justified suppression stays narrow, local, and carries its reason.
-- **Idiomatic error handling.** Propagate or handle, never swallow. An empty catch names what it swallows and why nothing else can reach it, and wraps exactly one statement.
-- **Resources are explicit.** Pass the allocator or handle in, free it where you take it (`defer` / `errdefer` / context manager), never from a hidden global. Allocation may fail; freeing must succeed.
-- **Handle the edges:** empty, zero, one, max, malformed, truncated.
-- **Validate at trust boundaries, trust the types inside them.** Parser, config, file, wire, process, and model/tool JSON are boundaries; same-process typed calls are not, so do not re-check what the types already guarantee.
-- **Match the file you are editing:** its naming, comment density, idioms.
-- **Prefer symmetry for parallel values.** Unexplained asymmetry is usually a missed extraction.
-
----
-
-## Testing
-
-- Tests ship with the code, not after. For a bug fix, write the failing test first and check it fails for the right reason.
-- A test drives the real entry point and asserts shipped output: stdout, a JSON field, a written file. Re-doing the logic in the test, feeding in a finished result and reading it back, or asserting only exit code 0, is not a test.
-- Do not add helpers only tests call: inert code, not coverage.
-- Unit-test every non-trivial function. Fuzz parsers, serializers, decoders, and every handler of untrusted or external input.
-- Trivial wrappers and getters need no tests: YAGNI applies to tests too.
-- Tests specify observable behavior; a deliberate behavior change updates its tests in the same commit, with the reason.
-- Coverage ratchets: it may rise, never fall.
-- A wedged child process must fail the test, never hang it. A hang reads as a slow test.
-- **Never load the host to reproduce a flake.** No CPU, memory, or disk burners (`yes`, `stress`, busy loops, fork loops) in a test, a script, or a one-off: the machine is shared, and the load skews every other gate and check on it. Force the race instead: inject the delay at the racy point, use a fake clock, or wait on an event or barrier. A test that needs wall-clock luck to pass is the bug. `hooks/no-host-load.ts` enforces this as a Claude Code `PreToolUse` hook on `Bash`: it refuses the command, or the script the command runs, and logs each refusal to `~/.cache/no-host-load/blocked.log`. Register it in the host's `~/.claude/settings.json`.
-- Untested code is broken. An undocumented feature is incomplete.
-- **HTML and CSS must pass [Biome](https://biomejs.dev/) linting.** Before shipping, run `biome lint --error-on-warnings` on every HTML and CSS file. Fix all errors and warnings.
-
----
-
-## Dependencies
-
-- **Parsimony.** A dependency is a permanent upkeep and security cost. Check the stdlib, then the platform, then what is already installed.
-- **Use what is already imported.** No manual `struct.unpack` of headers when a binary-format library is linked, no regex-parsing a language whose parser is in the tree, no `os.path` surgery where `Path` exists.
-- **Native APIs over external processes.** Not `exec`/`subprocess`/backticks: a `/proc` walk over `pgrep` and `ps`, an HTTP client over `curl`, a JSON parser over `jq`, netlink or syscalls over `ip`/`ss`, in-process text handling over `grep`/`awk`. Shelling out adds a dependency, a parsing surface, and an injection path; do it only where no in-process API exists, and say so in a comment.
-- **One language per file, one language per command.** Never embed Python in shell: no `python -c "..."`, no `python3 - <<'EOF'` heredoc, not in a committed script and not in a one-off command typed at a prompt. Write the script in its own file and call it. Same rule in reverse for shell inside Python.
-- **Infrastructure code uses its own resources, never an embedded script.** Ansible: use the module (`stat`, `slurp`, `copy`, `file`, `get_url`, `uri`, `community.libvirt.*`); `command` only where none exists (note it), `shell` only for shell features (pipes, redirection, globbing) with `set -o pipefail` and `args: {executable: /bin/bash}`. Terraform: a provider resource, never a `local-exec`/`remote-exec` provisioner, a `null_resource`/`terraform_data` wrapping a script, or an `external` data source shelling out. A provisioner sits outside the state model: no plan, no diff, no rollback, and it re-runs only when tainted. When no provider covers it, write one or move the step out of Terraform.
-- **Prefer open-source tools** for compilers, disassemblers, emulators, and converters. Never let a build or test gate depend on a closed-source tool.
-- **Vendored code is pinned** to an upstream revision with a manifest of local patches, and the build fails loud when they are not applied, never quietly compiles pristine upstream.
-
----
-
-## Security and Secrets
-
-- Secrets come from the env or a gitignored local config, never from argv (world-readable in the process table), a commit, or a log line.
-- Never commit credentials, session dumps, or key material. Third-party binaries and assets need their license; vendor assemblies do not belong in a repo at all.
-- Untrusted input is anything crossing into the process: a reviewed repo's file names and contents, tool output, model output, user text. Sanitize before display; never splice it into a prompt, shell command, or SQL unfenced or unparameterized.
-- Pass runtime values into a shell through the env, never by splicing them into the script body.
-- Never `eval()`, `new Function()`, or their implied forms.
-- Error responses carry a sanitized message; raw stack traces and exception text never reach a response body.
-- Run load, scanning, or exploitation tooling only against systems you run or have written permission to test.
-
----
-
-## Repo Hygiene
-
-**Scratch files: `.scratch/`, never `/tmp`.** Every temporary, experimental, or bisect file goes in gitignored `.scratch/` at the project root, never in `src/`, never loose in the root; outside a project, a disk-backed path like `~/.cache/`. Never write to `/tmp` or any tmpfs, not even a small throwaway: it is RAM-backed, so files eat memory and vanish on reboot. That covers venvs, model downloads, build dirs, logs, and one-off scripts. Check with `df -h <dir>`; `Type tmpfs` means RAM.
-
-**Project root stays clean:** config, dependency manifests, top-level docs, CI and ignore files. Tests under `tests/`, scripts under `scripts/`, output under `build/` or `dist/`. Never commit build outputs, captures, or other large runtime artifacts.
-
-**Never pollute the host.** Dependencies, builds, services, and experiments live in a container or a project-local venv. Never `--break-system-packages`, `sudo pip`, or system-wide `npm i -g` into a managed path. A container does not justify `pip` either: on an image with a prebuilt Python, inherit it with `uv venv --system-site-packages /opt/venv`.
-
-**Every script finds its own root** by walking up for a project marker file. Never `Path(__file__).parent.parent`, never a hardcoded `/home/...`.
-
-**A rename updates every reference in the same change:** code, docs, CI, and the layout section of the AGENTS.md that describes it.
-
----
-
-## Docs
-
-### AGENTS.md hierarchy
-
-AGENTS.md files are authoritative rules for their subtree: the nearest is the local one, the ones above hold repo-wide rules.
-
-**Before editing:** list the paths you expect to touch and read every AGENTS.md on the route from the root to each. The closer doc takes precedence on local detail, but no child may weaken a parent's rule. Re-read the chain this session; never work from memory.
-
-**After editing:** update the closest owning doc when the change touches purpose, scope, ownership, structure, contracts, workflows, inputs, outputs, permissions, constraints, or artifacts; update parents when parent-level structure or the child index changes. Delete stale and contradictory text on sight.
-
-**Keep docs operational:** stable contracts, not diary entries. Broad rules in parent docs, concrete detail in child docs. Direct bullets with explicit names. Delete history instead of explaining it. Never duplicate a rule across files unless each scope needs its own version.
-
-`CLAUDE.md` is a symlink to `AGENTS.md`. Edit the real file.
-
-### Docs accuracy
-
-- Docs describe verified behavior, not plausible. Search for an API name, endpoint, path, flag, or env var before documenting it: no source match, no entry.
-- Measure mutable counts, never write them from memory.
-- Copy examples from working usage or run them. A `path/to/file.ts:line` reference beats an invented signature.
-- Never sell a stub as working, or document an unbuilt path as the way to do it.
-- A new flag lands in the README and the tool's own `--help` in the same change.
-- Record what was deliberately not built and why. When one ships, move the entry out rather than leaving both.
-
-### README
-
-The README is the front page and usually the only page a reader opens: expressive enough to make someone understand and want the thing in under a minute.
-
-- One line up top: what this is and who it is for. No throat-clearing, no history.
-- Why it exists: the problem, and what makes this approach different from the obvious alternative.
-- Show it working: a screenshot, asciinema cast, diagram, or real terminal transcript beats any paragraph, and anything visual (UI, plots, generated output, hardware) needs an image.
-- A copy-pasteable install and a first command that produces visible output.
-- One real usage example, from actual runs, not invented.
-- Honest status: what works, what is partial, what is planned. A README that oversells erodes trust.
-- Links out to `docs/` and the deeper references.
-
-One screen per idea; detail lives in `docs/`. Badge walls, full feature lists, roadmap dumps, and marketing adjectives are noise, not expressiveness.
-
-### PRD / RFC / ADR
-
-- **PRD**: product requirements. What to build and why (problem, requirements, acceptance).
-- **RFC**: request for comments. The technical proposal (the "how"), circulated before the decision locks.
-- **ADR**: a decision already made (Context, Decision, Consequences). Statuses: Accepted, Amended by NNN, Superseded by NNN.
-
-A decision still being made is an RFC, never a "proposed ADR". Decisions live in `docs/adr/` as `NNN-short-title.md` or `YYYY-MM-DD-topic.md`, listed in a README index. A reversal supersedes the record, never edits it. Small fixes go in the CHANGELOG, not an ADR.
-
----
-
-## Code Search
-
-- **`rg` (ripgrep)** for plain-text and literal search, never `grep -r`, `find | xargs grep`, or `ls -R | grep`: faster, respects `.gitignore`, skips binaries and `.git`. `rg --files` replaces `find -type f`.
-- **`ast-grep` (`sg`)** for structural search and rewrites, in place of `sed`: it matches the AST, so comments, strings, and formatting do not interfere. Use it for "what kind of code is this" and for multi-line or syntax-aware rewrites.
-- **`semcode`** for semantic queries on large indexed C/C++/Rust trees ("who calls X", "what does X call", "where is type X defined"): `semcode-index -s .` builds the DB, then `func`, `callers`, `calls`, `callchain`, `vgrep`.
-
-Plain `grep` is fine for non-code text and quick one-offs.
-
-A custom `ast-grep` language needs its grammar registered and its `expandoChar` checked before any pattern can be trusted: with the wrong placeholder, every metavariable pattern parses as an error node and matches nothing, silently, at exit 0. Working setups for Zig, C3, and Hare (grammar build script, config, probe rules) live in `ast-grep-grammars/` when present.
-
----
-
-## Python Toolchain
-
-`uv` is the only allowed Python toolchain. Never `pip`, `pip3`, `pipenv`, `poetry`, `conda`, `mamba`, `pyenv`, or `pipx` directly, and never `pip install --break-system-packages`.
-
-```bash
-uv python install 3.12       # replaces pyenv install
-uv python pin 3.12           # writes .python-version
-
-uv venv .venv && source .venv/bin/activate
-uv pip install <package>     # replaces pip install
-uv add <package>             # pyproject.toml + uv.lock, never hand-edit them
-uv add --optional dev <pkg>  # dev dependency
-uv pip install -r requirements.txt   # sync a bare requirements file
-uv lock                      # resolve and write uv.lock
-uv sync                      # install exact lockfile
-uv sync --frozen             # CI: fail if lockfile is stale
-uv run python script.py      # project env without activating
-uv run pytest
-uv tool install <tool>       # replaces pipx install
-uvx ruff check .             # ephemeral tool, replaces pipx run
-```
-
-Install uv with `curl -LsSf https://astral.sh/uv/install.sh | sh` (or `brew install uv`).
-
-**Use `black`, `ruff`, and `ty` for new projects’ pre-commit and CI gates.** Run `uv run ty check` when the project pins `ty`, or `uvx ty check` for local checks. Run existing mypy-based commands only when reproducing a required CI or hook check that still uses mypy. **Static types always:** annotations on every param and return, PEP 604 unions (`T | None`), specific generics (`dict[int, str]`, not bare `dict`), named aliases for complex types. Each remaining `Any` explains why narrowing is infeasible.
-
-Standalone scripts declare inline deps and run with `uv run script.py`:
-
-```python
-# /// script
-# dependencies = ["httpx", "rich"]
-# ///
-import httpx
-```
-
----
-
-## JS / TS Toolchain
-
-`bun` is the only allowed JS/TS runtime and package manager. Never `npm`, `yarn`, `pnpm`, `npx`, or `node` directly unless a project needs Node for native addons that do not compile under bun.
-
-```bash
-bun install                  # replaces npm install / yarn
-bun add <package>            # replaces npm install <pkg>
-bun add -d <package>         # dev dep
-bun run dev                  # run package.json scripts
-bun script.ts                # run TS directly, no compile step
-bun test                     # replaces jest / vitest, also runs node:test suites
-bun build --compile          # replaces esbuild / webpack / pkg
-bun audit                    # replaces npm audit
-bun install -g <pkg>         # global CLI, into ~/.bun, not a system path
-bun build <file> >/dev/null  # syntax check, replaces node --check
-bunx tsc --noEmit            # bun does not type check; this is the exception
-bunx oxlint                  # lint (see below); eslint may run beside it
-```
-
-The lockfile is `bun.lock`: no `package-lock.json` beside it, and drop `.nvmrc` and `engines.node` once a repo is on bun. `.env` loads on its own, so no `dotenv`. CI uses `oven-sh/setup-bun@v2` (and `astral-sh/setup-uv@v5` for uv), never `actions/setup-node`. `.npmrc`'s `ignore-scripts` has no bun equivalent and needs none: bun runs lifecycle scripts only for packages in `trustedDependencies`, so installs are inert by default.
-
-A repo already standardized on another package manager keeps it; do not migrate unasked.
-
-**Linting is `oxlint`** with [anti-slop](https://github.com/dmmulroy/anti-slop) and [@rikalabs/oxlint-standards](https://github.com/Rika-Labs/oxlint-standards) at `strict`. ESLint can run beside it for rules oxlint has no port of; oxlint is the fast default, not a ban on the other. Silencing moves to watch for: disabling an anti-slop rule, an empty `SAFETY:` comment, type laundering (`as any`, `as unknown as T`, a widened signature). Review `oxlint --fix` rewrites before committing: its one-var, numeric-separator, and comment-case changes have broken bit-exact ports.
-
-**Built-in APIs to check before adding any package:**
-
-| Task | Bun built-in | Replaces |
-|------|-------------|---------|
-| HTTP server + WebSockets + HTTP/3 | `Bun.serve()` | express, fastify, hono |
-| File I/O | `Bun.file()` / `Bun.write()` | fs, fs-extra |
-| PostgreSQL | `Bun.sql` | pg, postgres.js |
-| SQLite | `import { Database } from "bun:sqlite"` | better-sqlite3 |
-| Redis | `Bun.redis` | ioredis, redis |
-| S3 / R2 / Spaces / MinIO | `Bun.S3Client` | @aws-sdk/client-s3 |
-| Image processing (resize, JPEG/PNG/WebP/AVIF/HEIC) | `Bun.image()` | sharp, jimp |
-| Shell scripting | `` Bun.$`cmd` `` | execa, shelljs |
-| Subprocess / child process | `Bun.spawn()` | child_process, execa |
-| TCP sockets | `Bun.connect()` / `Bun.listen()` | net |
-| DNS | `Bun.dns.resolve()` | dns, node:dns/promises |
-| Glob | `new Bun.Glob(pattern)` | glob, fast-glob |
-| Password hashing | `Bun.password` | bcrypt, argon2 |
-| Hashing | `Bun.hash()` / `new Bun.CryptoHasher()` | crypto, xxhash, md5 |
-| UUID | `Bun.randomUUIDv7()` | uuid |
-| Markdown | `Bun.markdown` | marked, remark |
-| JSON with comments | `Bun.JSONC` | json5 |
-| Semver | `Bun.semver` | semver |
-| Color parsing / conversion | `Bun.color()` | chalk (color math), tinycolor2 |
-| Terminal string width | `Bun.stringWidth()` | string-width |
-| Object inspection | `Bun.inspect()` | util.inspect |
-| Deep equality | `Bun.deepEquals()` | deep-equal, lodash.isequal |
-| Bundler | `Bun.build()` | esbuild, webpack, rollup |
-| Transpile TS/JSX | `new Bun.Transpiler()` | esbuild (direct use) |
-| File archives (tar/gz) | `Bun.Archive` | tar, archiver |
-| Cron | `Bun.cron()` | node-cron |
-| Terminal / PTY | `Bun.Terminal` | node-pty |
-| WebView / browser automation | `Bun.WebView` | puppeteer, playwright (simple cases) |
-
----
-
-## Diagrams
-
-Render Mermaid `.mmd` files to SVG and PNG with [beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid), installed globally via bun, not added to a project `package.json`:
-
-```bash
-bun add -g beautiful-mermaid @resvg/resvg-js puppeteer
-```
-
-Use `classDef`, not inline `style`, for semantic color coding:
-
-```mermaid
-classDef setup     fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
-classDef sync      fill:#dcfce7,stroke:#22c55e,color:#14532d
-classDef migration fill:#fef9c3,stroke:#eab308,color:#713f12
-classDef success   fill:#bbf7d0,stroke:#16a34a,color:#14532d
-classDef danger    fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
-classDef optional  fill:#f3e8ff,stroke:#9333ea,color:#581c87
-```
-
-Colors: blue = infra/prereqs, amber = in-flight work, green = incremental sync, dark green = done, red = rollback/failure, purple = optional/shared. `flowchart TD` for sequential flows, `flowchart LR` for architecture and component diagrams.
-
-Diagram new state machines and non-obvious logic in the change that introduces them.
