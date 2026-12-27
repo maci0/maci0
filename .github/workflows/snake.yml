@@ -11,12 +11,17 @@ jobs:
   snake:
     runs-on: ubuntu-latest
     steps:
+      # A black or white snake in a field of yellow, like the last shelf at maci0.github.io.
       - uses: Platane/snk@v3
         with:
           github_user_name: maci0
           outputs: |
-            dist/github-snake.svg?palette=github
-            dist/github-snake-dark.svg?palette=github-dark
+            dist/github-snake.svg?color_snake=#0C0D10&color_dots=#EFEFEC,#FFE9AB,#FFD75C,#FFC20A,#DB9600
+            dist/github-snake-dark.svg?color_snake=#FFFFFF&color_dots=#1D1E21,#574308,#957206,#D29F07,#FFC20A
+      # snk has no option for reduced motion. Its container writes dist as root, hence sudo.
+      - name: Stop the animation for readers who prefer reduced motion
+        run: |
+          sudo sed -i 's|<style>|<style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}|' dist/*.svg
       - uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output

@@ -52,15 +52,12 @@ matters more now that `toktop` is going first among the pins.
 
 Needs recording by hand; not something automation can produce.
 
-## Set social preview images
+## Upload social preview images
 
-All twelve repos checked still use the GitHub default, so shared links render as
-a generic grey card on Hacker News, Reddit and Slack instead of a screenshot.
-
-Settings -> General -> Social preview, per repo. Worth doing for the six pinned
-ones at minimum.
+Sixteen 1280x640 cards are in `social/`, named after their repository. GitHub has no API
+for this: open Settings, General, Social preview in each repository and upload the card.
 
 ## Smaller items
 
-- The profile `blog` field is empty while `hireable` is true.
+- The profile `blog` field is empty. Set it to https://maci0.github.io once the site is live.
 - `gilde-decomp` has 3 stars and no README at all. Deliberately deferred.
