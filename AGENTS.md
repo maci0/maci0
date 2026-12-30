@@ -28,6 +28,7 @@ Follow the repository's conventions and the closest applicable instructions. Pre
 ## Shared host
 
 - Never stress CPU, memory or disk to reproduce a flake. Use deterministic delays, fake clocks or synchronization. Keep the Bash protection in `hooks/no-host-load.ts`.
+- Avoid thrashing btrfs, which holds both `/home` and `/tmp`. Reuse clones and build caches, copy large trees with `cp --reflink=auto`, and avoid repeated full copies, clean rebuilds and constant small rewrites or syncs. Put small, short-lived files that are rewritten often in `/dev/shm`. Delete your own large scratch files when done.
 - Stop only an identified process using its job handle or confirmed exact PID. Never kill by pattern.
 
 ## Security and Secrets
