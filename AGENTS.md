@@ -18,7 +18,7 @@ Follow the repository's conventions and the closest applicable instructions. Pre
 - Clean up branches and worktrees only on explicit request. Confirm they are inactive, clean including untracked files, free of pending operations and fully merged against refreshed refs. Verify squash or rebase merges separately. Preserve primary worktrees, main and remote branches. Never force removal.
 - Use fast-forward or revert on shared history. Use `--force-with-lease` only for authorized private rewrites.
 - Omit automated attribution and model or tool names from git-visible text. Preserve real human credit. Match commit style and keep PRs focused on changes and verification.
-- Keep scratch work in ignored, disk-backed `.scratch/` or outside projects in `~/.cache/`. Avoid tmpfs, build products, handoff notes and captures in commits. Isolate dependencies and experiments in project environments or containers.
+- Keep scratch files, build products, handoff notes and captures out of commits. Isolate dependencies and experiments in project environments or containers.
 
 ## Evidence
 
