@@ -11,6 +11,38 @@ Follow the repository's conventions and the closest applicable instructions. Pre
 - Before shipping HTML or CSS, lint it with `biome lint --error-on-warnings`. Keep repository-wide checks where required.
 - Update affected docs, examples, help and references in the same change. Keep instructions local to their scope. Follow imports and edit symlink targets. Document verified behavior and label limitations.
 
+## Changelogs
+
+Write GitHub release notes and changelog entries in the format of the [deepseek-harness releases](https://github.com/deepseek-ai/deepseek-harness/releases), in English only: no Chinese section, language switcher or heading anchors.
+
+```markdown
+### New Features
+
+- Workspaces can now be configured with multiple local folders. by @handle
+
+### Improvements
+
+- Improved failed-turn messages to show localized causes by error code. by @handle, @handle2
+
+### Bug Fixes
+
+- Fixed the fork button not showing on some completed or manually stopped turns. by @handle
+
+### Chores
+
+- Use `agents.create` instead of `AgentLoop.create` to create agents; see the upgrade guide to migrate. by @handle
+
+Full Changelog: https://github.com/OWNER/REPO/compare/PREVIOUS_TAG...NEW_TAG
+```
+
+- Title the release with the version (`v0.4.0-rc.2`). In a `CHANGELOG.md`, put each release under a `## <version>` heading, newest first.
+- Use these four `###` headings in this order, without emoji, and omit empty ones. Chores holds API, configuration, dependency and internal changes, including breaking ones.
+- Write one flat bullet per change, in one or two sentences. Say what the user sees: the new behavior, or for a fix the symptom and the condition that triggered it. Name the platform or component affected and put identifiers in backticks. No commit hashes or raw commit subjects.
+- For a breaking change, name the old and new API or setting and point to the migration steps.
+- End each bullet with `by @handle` for every human contributor, comma-separated. Never credit a tool or model.
+- Start the first release candidate of a series with one sentence naming the release its notes count from, then list all changes since that release. Other releases list only changes since the previous tag.
+- End with the `Full Changelog` compare link. Omit it for a first release.
+
 ## Git and shared work
 
 - Follow the repository's branch policy. Check status and branch before committing. Keep commits small and releasable. Preserve hooks, other sessions' changes, and commits from rejected pushes or conflicts.
