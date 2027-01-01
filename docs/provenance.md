@@ -35,3 +35,5 @@
 - 2027-01-01: Marcel asked for the changelog rule to stand alone, without a link to the repository it was modelled on. Removed the link and name from `AGENTS.md`, Changelogs section; the format is unchanged. Verified with a search for the repository name in `AGENTS.md` and `git diff --check`.
 
 - 2027-01-01: Marcel asked for a rule to clean up scratch files that can be regenerated once they are no longer needed. Added it to `AGENTS.md`, Shared host section, replacing the sentence that covered only large scratch files. Build caches are exempt because the same section says to reuse them. Verified with `git diff --check`.
+
+- 2027-01-01: Marcel asked that use of `/dev/shm` must not fill system memory. Added the limit to the btrfs rule in `AGENTS.md`, Shared host section. Verified with `git diff --check`.

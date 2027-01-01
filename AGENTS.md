@@ -60,7 +60,7 @@ Full Changelog: https://github.com/OWNER/REPO/compare/PREVIOUS_TAG...NEW_TAG
 ## Shared host
 
 - Never stress CPU, memory or disk to reproduce a flake. Use deterministic delays, fake clocks or synchronization. Keep the Bash protection in `hooks/no-host-load.ts`.
-- Avoid thrashing btrfs, which holds both `/home` and `/tmp`. Reuse clones and build caches, copy large trees with `cp --reflink=auto`, and avoid repeated full copies, clean rebuilds and constant small rewrites or syncs. Put small, short-lived files that are rewritten often in `/dev/shm`.
+- Avoid thrashing btrfs, which holds both `/home` and `/tmp`. Reuse clones and build caches, copy large trees with `cp --reflink=auto`, and avoid repeated full copies, clean rebuilds and constant small rewrites or syncs. Put small, short-lived files that are rewritten often in `/dev/shm`. It uses system memory: check free memory first, never fill it, and delete the files as soon as you are done.
 - Delete your own scratch files once they are no longer needed if they can be regenerated. Keep shared build caches and anything that cannot be recreated.
 - Stop only an identified process using its job handle or confirmed exact PID. Never kill by pattern.
 
