@@ -13,7 +13,7 @@ Follow the repository's conventions and the closest applicable instructions. Pre
 
 ## Changelogs
 
-Write GitHub release notes and changelog entries in the format of the [deepseek-harness releases](https://github.com/deepseek-ai/deepseek-harness/releases), in English only: no Chinese section, language switcher or heading anchors.
+Write GitHub release notes and changelog entries in English, in this format:
 
 ```markdown
 ### New Features
