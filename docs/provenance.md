@@ -33,3 +33,5 @@
 - 2027-01-01: Marcel asked for a global rule that changelogs follow one fixed format, in English only. Added the Changelogs section to `AGENTS.md`. Evidence: the 60 most recent releases of the project it was modelled on, read through the GitHub API. Older ones vary (emoji headings, other section orders, linked tag ranges), so the rule follows the v0.4 series. The `CHANGELOG.md` heading, the first-release case and the ban on crediting tools are additions, since upstream publishes only release notes. Verified with `git diff --check`.
 
 - 2027-01-01: Marcel asked for the changelog rule to stand alone, without a link to the repository it was modelled on. Removed the link and name from `AGENTS.md`, Changelogs section; the format is unchanged. Verified with a search for the repository name in `AGENTS.md` and `git diff --check`.
+
+- 2027-01-01: Marcel asked for a rule to clean up scratch files that can be regenerated once they are no longer needed. Added it to `AGENTS.md`, Shared host section, replacing the sentence that covered only large scratch files. Build caches are exempt because the same section says to reuse them. Verified with `git diff --check`.
